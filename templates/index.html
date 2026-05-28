@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock News Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0f;
+            color: #e8e8f0;
+            min-height: 100vh;
+        }
+
+        nav {
+            padding: 20px 40px;
+            border-bottom: 1px solid #1e1e2e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        nav span {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        nav .dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 60px 24px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .hero h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 span {
+            color: #4ade80;
+        }
+
+        .hero p {
+            font-size: 16px;
+            color: #6b6b8a;
+            font-weight: 300;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .search-box input {
+            flex: 1;
+            background: #12121a;
+            border: 1px solid #2a2a3e;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: 15px;
+            color: #e8e8f0;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: #4ade80;
+        }
+
+        .search-box input::placeholder {
+            color: #3a3a5a;
+        }
+
+        .search-box button {
+            background: #4ade80;
+            color: #0a0a0f;
+            border: none;
+            border-radius: 10px;
+            padding: 14px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .search-box button:hover {
+            opacity: 0.85;
+        }
+
+        .search-box button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+
+        .chip {
+            background: #12121a;
+            border: 1px solid #2a2a3e;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 13px;
+            color: #6b6b8a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            border-color: #4ade80;
+            color: #4ade80;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 48px 0;
+        }
+
+        .loading.visible {
+            display: block;
+        }
+
+        .spinner {
+            width: 36px;
+            height: 36px;
+            border: 2px solid #1e1e2e;
+            border-top-color: #4ade80;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            color: #6b6b8a;
+            font-size: 14px;
+        }
+
+        .error {
+            display: none;
+            background: #1a0a0a;
+            border: 1px solid #3e1a1a;
+            border-radius: 10px;
+            padding: 16px 20px;
+            color: #f87171;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .error.visible {
+            display: block;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .company-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #1e1e2e;
+        }
+
+        .company-bar h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .company-bar p {
+            font-size: 13px;
+            color: #6b6b8a;
+            margin-top: 2px;
+        }
+
+        .verdict {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .verdict.bullish {
+            background: #0a1f0a;
+            color: #4ade80;
+            border: 1px solid #1a3a1a;
+        }
+
+        .verdict.bearish {
+            background: #1f0a0a;
+            color: #f87171;
+            border: 1px solid #3a1a1a;
+        }
+
+        .verdict.neutral {
+            background: #12121a;
+            color: #a0a0c0;
+            border: 1px solid #2a2a3e;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            background: #12121a;
+            border: 1px solid #1e1e2e;
+            border-radius: 10px;
+            padding: 16px 20px;
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: #6b6b8a;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+
+        .metric-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        .metric-value.positive { color: #4ade80; }
+        .metric-value.negative { color: #f87171; }
+
+        .card {
+            background: #12121a;
+            border: 1px solid #1e1e2e;
+            border-radius: 10px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 11px;
+            color: #6b6b8a;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 14px;
+            line-height: 1.75;
+            color: #a0a0c0;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .risk-card {
+            background: #1a0a0a;
+            border: 1px solid #3e1a1a;
+            border-radius: 10px;
+            padding: 20px 24px;
+        }
+
+        .opp-card {
+            background: #0a1a0a;
+            border: 1px solid #1a3a1a;
+            border-radius: 10px;
+            padding: 20px 24px;
+        }
+
+        .risk-card .card-title { color: #f87171; }
+        .opp-card .card-title { color: #4ade80; }
+
+        .ro-list {
+            list-style: none;
+        }
+
+        .ro-list li {
+            font-size: 13px;
+            padding: 5px 0;
+            display: flex;
+            gap: 8px;
+            line-height: 1.5;
+        }
+
+        .risk-card .ro-list li { color: #f87171; }
+        .opp-card .ro-list li { color: #4ade80; }
+
+        .ro-list li::before {
+            content: '→';
+            flex-shrink: 0;
+            opacity: 0.5;
+        }
+
+        .headline-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #1e1e2e;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .headline-item:last-child {
+            border-bottom: none;
+        }
+
+        .headline-item a {
+            font-size: 14px;
+            color: #a0a0c0;
+            text-decoration: none;
+            line-height: 1.5;
+            transition: color 0.2s;
+        }
+
+        .headline-item a:hover {
+            color: #ffffff;
+        }
+
+        .headline-meta {
+            font-size: 11px;
+            color: #3a3a5a;
+            margin-top: 3px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .headline-num {
+            font-size: 11px;
+            color: #3a3a5a;
+            font-family: 'Space Grotesk', sans-serif;
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 0 20px;
+            font-size: 12px;
+            color: #3a3a5a;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="dot"></div>
+    <span>StockLens</span>
+</nav>
+
+<div class="container">
+    <div class="hero">
+        <h1>AI-Powered <span>Stock News</span> Analyzer</h1>
+        <p>Enter any company to get real-time sentiment analysis powered by Claude AI</p>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="companyInput" placeholder="Enter company name or ticker (e.g. Tesla, AAPL, Infosys)" />
+        <button id="analyzeBtn" onclick="analyze()">Analyze</button>
+    </div>
+
+    <div class="chips">
+        <span class="chip" onclick="quick('Apple')">Apple</span>
+        <span class="chip" onclick="quick('Tesla')">Tesla</span>
+        <span class="chip" onclick="quick('NVIDIA')">Nvidia</span>
+        <span class="chip" onclick="quick('Microsoft')">Microsoft</span>
+        <span class="chip" onclick="quick('Infosys')">Infosys</span>
+        <span class="chip" onclick="quick('Reliance Industries')">Reliance</span>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Fetching news and analyzing sentiment...</p>
+    </div>
+
+    <div class="error" id="error"></div>
+
+    <div class="results" id="results">
+        <div class="company-bar">
+            <div>
+                <h2 id="companyName"></h2>
+                <p id="analysisDate"></p>
+            </div>
+            <div class="verdict" id="verdict"></div>
+        </div>
+
+        <div class="metrics">
+            <div class="metric">
+                <div class="metric-label">Sentiment Score</div>
+                <div class="metric-value" id="sentimentScore"></div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Headlines Analyzed</div>
+                <div class="metric-value" id="headlineCount"></div>
+            </div>
+            <div class="metric">
+                <div class="metric-label">Outlook</div>
+                <div class="metric-value" id="outlookValue"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Market Summary</div>
+            <p id="summary"></p>
+        </div>
+
+        <div class="two-col">
+            <div class="risk-card">
+                <div class="card-title">Risks</div>
+                <ul class="ro-list" id="risks"></ul>
+            </div>
+            <div class="opp-card">
+                <div class="card-title">Opportunities</div>
+                <ul class="ro-list" id="opportunities"></ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">Recent Headlines</div>
+            <div id="headlines"></div>
+        </div>
+    </div>
+
+    <footer>Built with Flask · NewsAPI · Anthropic Claude API</footer>
+</div>
+
+<script>
+    document.getElementById('companyInput').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') analyze();
+    });
+
+    function quick(name) {
+        document.getElementById('companyInput').value = name;
+        analyze();
+    }
+
+    async function analyze() {
+        const company = document.getElementById('companyInput').value.trim();
+        if (!company) return;
+
+        const btn = document.getElementById('analyzeBtn');
+        btn.disabled = true;
+
+        document.getElementById('loading').classList.add('visible');
+        document.getElementById('results').classList.remove('visible');
+        document.getElementById('error').classList.remove('visible');
+
+        try {
+            const res = await fetch('/analyze', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ company })
+            });
+
+            const data = await res.json();
+
+            if (data.error) {
+                showError(data.error);
+                return;
+            }
+
+            renderResults(data);
+
+        } catch (err) {
+            showError('Something went wrong. Please try again.');
+        } finally {
+            document.getElementById('loading').classList.remove('visible');
+            btn.disabled = false;
+        }
+    }
+
+    function showError(msg) {
+        document.getElementById('loading').classList.remove('visible');
+        const el = document.getElementById('error');
+        el.textContent = msg;
+        el.classList.add('visible');
+    }
+
+    function renderResults(data) {
+        document.getElementById('companyName').textContent = data.company;
+        document.getElementById('analysisDate').textContent = 'Analyzed on ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        const score = data.sentiment_score;
+        const scoreEl = document.getElementById('sentimentScore');
+        scoreEl.textContent = (score > 0 ? '+' : '') + score;
+        scoreEl.className = 'metric-value ' + (score > 0 ? 'positive' : score < 0 ? 'negative' : '');
+
+        document.getElementById('headlineCount').textContent = data.headlines.length;
+
+        const outlookEl = document.getElementById('outlookValue');
+        outlookEl.textContent = data.outlook;
+        outlookEl.className = 'metric-value ' + (data.outlook === 'Bullish' ? 'positive' : data.outlook === 'Bearish' ? 'negative' : '');
+
+        const verdict = document.getElementById('verdict');
+        verdict.textContent = data.outlook;
+        verdict.className = 'verdict ' + data.outlook.toLowerCase();
+
+        document.getElementById('summary').textContent = data.summary;
+
+        const risksList = document.getElementById('risks');
+        risksList.innerHTML = '';
+        data.risks.forEach(r => {
+            const li = document.createElement('li');
+            li.textContent = r;
+            risksList.appendChild(li);
+        });
+
+        const oppsList = document.getElementById('opportunities');
+        oppsList.innerHTML = '';
+        data.opportunities.forEach(o => {
+            const li = document.createElement('li');
+            li.textContent = o;
+            oppsList.appendChild(li);
+        });
+
+        const headlinesEl = document.getElementById('headlines');
+        headlinesEl.innerHTML = '';
+        data.headlines.forEach((h, i) => {
+            headlinesEl.innerHTML += `
+                <div class="headline-item">
+                    <span class="headline-num">${String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                        <a href="${h.url}" target="_blank">${h.title}</a>
+                        <div class="headline-meta">${h.source} · ${h.published}</div>
+                    </div>
+                </div>`;
+        });
+
+        document.getElementById('results').classList.add('visible');
+    }
+</script>
+
+</body>
+</html>
