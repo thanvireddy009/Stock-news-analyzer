@@ -63,4 +63,4 @@ This project demonstrates my ability to:
 - Work with real-world news and financial data
 - Build AI-powered applications using LLM APIs
 - Apply prompt engineering to extract structured insights
-- Translate raw market information into actionable analysis
+- Translate raw market information into actionable analysis.
